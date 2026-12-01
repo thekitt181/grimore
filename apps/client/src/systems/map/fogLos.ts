@@ -227,7 +227,43 @@ export function losWalls(map: MapItem): LosWall[] {
   const drawn = map.dungeon
     ? (map.walls ?? []).map((wall) => extendWall(wall, 2))
     : (map.walls ?? []);
+  // Kit pieces share open joins. The image box is not a wall — it was cutting the cone off at the seam.
+  if (isModularMap(map)) return drawn;
   return [...drawn, ...mapBoundaryWalls(map.width, map.height)];
+}
+
+/** Other kit pieces' real walls, in this map's local space, so the cone still stops on stone. */
+export function modularNeighborLosWalls(
+  map: MapItem,
+  items: Record<string, Item> | Item[],
+): LosWall[] {
+  if (!isModularMap(map)) return [];
+  const list = Array.isArray(items) ? items : Object.values(items);
+  const out: LosWall[] = [];
+  for (const other of list) {
+    if (other.type !== 'map' || other.id === map.id || !isModularMap(other)) continue;
+    for (const wall of other.walls ?? []) {
+      const aW = mapLocalToWorld(wall.a.x, wall.a.y, other);
+      const bW = mapLocalToWorld(wall.b.x, wall.b.y, other);
+      out.push({
+        a: worldToMapLocal(aW.x, aW.y, map),
+        b: worldToMapLocal(bW.x, bW.y, map),
+      });
+    }
+  }
+  return out;
+}
+
+export function sceneLosWalls(map: MapItem, items: Record<string, Item> | Item[]): LosWall[] {
+  return [...losWalls(map), ...modularNeighborLosWalls(map, items)];
+}
+
+function modularVisionReaches(token: TokenItem, map: MapItem): boolean {
+  const origin = tokenMapOrigin(token, map);
+  const radius = Math.max(map.gridSize, visionCells(token) * map.gridSize);
+  const cx = Math.min(map.width, Math.max(0, origin.x));
+  const cy = Math.min(map.height, Math.max(0, origin.y));
+  return Math.hypot(origin.x - cx, origin.y - cy) <= radius;
 }
 
 function parseCellKey(key: string): { x: number; y: number } | null {
@@ -360,7 +396,9 @@ export function getVisionTokens(
   map: MapItem,
 ): TokenItem[] {
   const visibleOnMap = (t: TokenItem) =>
-    t.type === 'token' && t.visible !== false && tokenOnMap(t, map);
+    t.type === 'token' && t.visible !== false && (
+      tokenOnMap(t, map) || (isModularMap(map) && modularVisionReaches(t, map))
+    );
 
   if (isGM) {
     if (selectedIds.length === 0) return [];
@@ -671,7 +709,10 @@ export function losVisibleCellKeys(
   options: LosOptions = {},
 ): Set<string> {
   const directional = options.directional ?? false;
-  const key = `${map.id}|${gridSize}|${directional ? 1 : 0}|${wallsSignature(map)}|${tokensSignature(map, tokens)}`;
+  const wallKey = options.walls
+    ? options.walls.map((w) => `${w.a.x.toFixed(0)},${w.a.y.toFixed(0)}>${w.b.x.toFixed(0)},${w.b.y.toFixed(0)}`).join('|')
+    : wallsSignature(map);
+  const key = `${map.id}|${gridSize}|${directional ? 1 : 0}|${wallKey}|${tokensSignature(map, tokens)}`;
   const hit = losCellCache.get(key);
   if (hit) return hit;
 
@@ -743,8 +784,9 @@ export function playerTokenLosCells(
 ): Set<string> {
   const tokens = getVisionTokens(items, selectedIds, false, userId, map);
   if (tokens.length === 0) return new Set();
-  const cells = losVisibleCellKeys(map, tokens, gridSize, { directional: true });
-  addLightVisibleCells(cells, map, items, tokens, gridSize, losWalls(map));
+  const walls = sceneLosWalls(map, items);
+  const cells = losVisibleCellKeys(map, tokens, gridSize, { directional: true, walls });
+  addLightVisibleCells(cells, map, items, tokens, gridSize, walls);
   return cells;
 }
 
@@ -786,7 +828,7 @@ export function playerVisibleCells(
   gridSize: number,
 ): Set<string> {
   const tokens = getVisionTokens(items, selectedIds, false, userId, map);
-  const walls = losWalls(map);
+  const walls = sceneLosWalls(map, items);
   const los = losVisibleCellKeys(map, tokens, gridSize, { directional: true, walls });
   const visible = new Set(revealedCellsPastDungeonWalls(map, revealedCells, tokens, gridSize));
   for (const k of los) visible.add(k);
@@ -803,7 +845,7 @@ export function gmVisibleCells(
   gridSize: number,
 ): Set<string> {
   const tokens = getVisionTokens(items, selectedIds, true, null, map);
-  const walls = losWalls(map);
+  const walls = sceneLosWalls(map, items);
   const visible = new Set(revealedCellsPastDungeonWalls(map, revealedCells, tokens, gridSize));
   for (const k of losVisibleCellKeys(map, tokens, gridSize, { directional: true, walls })) {
     visible.add(k);

@@ -1,6 +1,6 @@
 import type { Point } from '@grimoire/fog-engine';
 import type { ImageItem, Item, MapItem, WallSegment } from '@/systems/scene/types';
-import { losWalls, mapBoundaryWalls } from '@/systems/map/fogLos';
+import { losWalls, mapBoundaryWalls, modularNeighborLosWalls } from '@/systems/map/fogLos';
 import { isModularMap } from '@/systems/map/library/modularMapSnap';
 import { resolvePropId } from './dungeonProps';
 import { canonicalPropId } from './propArt';
@@ -368,7 +368,7 @@ export function visionWalls(
   const doors = revealedDoorProps(allDoors);
   const toPunch = doors.filter((d) => isDoorPropOpen(d) || isGateProp(d));
   const walls = applyDoorGaps(map, toPunch, losWalls(map));
-  return [...walls, ...concealedDoorFillWalls(map, allDoors, walls)];
+  return [...walls, ...concealedDoorFillWalls(map, allDoors, walls), ...modularNeighborLosWalls(map, items)];
 }
 
 /** Signature of door/gate pose so wall redraws when a door toggles or a gate is placed. */

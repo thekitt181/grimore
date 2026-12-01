@@ -230,7 +230,8 @@ export function computeVisibilityPolygonDirectional(
   }
 
   const hits = angles.map((a) => castSingleRay(origin, a, walls, radius));
-  hits.sort((a, b) => a.angle - b.angle);
+  // Sort within the cone, not raw atan2. A cone that crosses ±180° was splitting and leaving dark wedges.
+  hits.sort((a, b) => normalizeAngle(a.angle - facingRad) - normalizeAngle(b.angle - facingRad));
 
   const outer = dedupePolygon(hits.map((h) => h.point));
   if (outer.length === 0) {
