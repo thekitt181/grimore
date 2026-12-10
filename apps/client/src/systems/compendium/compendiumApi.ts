@@ -191,6 +191,7 @@ export async function rollLoot(params: {
   level?: number;
   source?: string;
   name?: string;
+  bookOnly?: boolean;
 }): Promise<LootRollResult> {
   const { data } = await api.get<LootRollResult>('/compendium/loot', { params });
   return data;

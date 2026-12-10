@@ -794,6 +794,7 @@ export function rollLootFromItems(
   maxCount: number,
   sourceId = 'any',
   subjectName = '',
+  bookOnly = false,
 ): LootRollResult {
   const level = partyLevel == null ? null : Math.min(20, Math.max(1, Math.floor(partyLevel)));
   const low = Math.min(20, Math.max(1, Math.floor(Math.min(minCount, maxCount))));
@@ -910,6 +911,14 @@ export function rollLootFromItems(
   const motifCoin = motifParts[0]?.coinPrefix ?? source.coinPrefix;
 
   for (let i = 0; i < count; i += 1) {
+    if (bookOnly) {
+      const item = (hasMotif ? tryMotifItem() : null)
+        ?? (creatureKeywords.length > 0 ? tryCreatureItem() : null)
+        ?? pickBestThemedItem(candidates, source.keywords, used, tier, 1)
+        ?? pickUnthemedItem(candidates, tier, used);
+      pushItem(item, false);
+      continue;
+    }
     const roll = Math.random();
     if (mixed) {
       const dragonSlot = count >= 2 && i === 0;

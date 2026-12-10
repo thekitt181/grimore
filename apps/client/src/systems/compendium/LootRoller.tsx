@@ -89,6 +89,7 @@ export function LootRoller({
   const lootLevel = useMapStore((s) => s.lootLevel);
   const lootMin = useMapStore((s) => s.lootMin);
   const lootMax = useMapStore((s) => s.lootMax);
+  const lootBookOnly = useMapStore((s) => s.lootBookOnly);
 
   const low = Math.min(lootMin, lootMax);
   const high = Math.max(lootMin, lootMax);
@@ -112,6 +113,7 @@ export function LootRoller({
         source,
         ...(targetName ? { name: targetName } : {}),
         ...(level != null ? { level } : {}),
+        ...(lootBookOnly ? { bookOnly: true } : {}),
       });
       setKept((rows) => [...rows, ...moving]);
       setCurrent(next.drops.map((drop) => ({ key: nextKey(), drop })));

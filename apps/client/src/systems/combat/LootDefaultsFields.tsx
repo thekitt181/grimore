@@ -10,6 +10,7 @@ export function LootDefaultsFields({ compact = false }: { compact?: boolean }) {
   const lootLevel = useMapStore((s) => s.lootLevel);
   const lootMin = useMapStore((s) => s.lootMin);
   const lootMax = useMapStore((s) => s.lootMax);
+  const lootBookOnly = useMapStore((s) => s.lootBookOnly);
   const suggested = partyLevelFromTokens();
   const levelText = lootLevel == null ? '' : String(lootLevel);
   const labelCls = compact
@@ -68,6 +69,26 @@ export function LootDefaultsFields({ compact = false }: { compact?: boolean }) {
           />
         </label>
       </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={lootBookOnly}
+        title={lootBookOnly ? 'Book items only: ON' : 'Book items only: OFF — flavor scraps included'}
+        onClick={() => setLootDefaultsForSession({ lootBookOnly: !lootBookOnly })}
+        className="w-full rounded py-1 font-ui text-[10px] uppercase tracking-wider transition-all"
+        style={{
+          color: lootBookOnly ? 'var(--color-accent-gold)' : 'var(--color-text-secondary)',
+          background: lootBookOnly ? 'rgba(201,168,76,0.18)' : 'transparent',
+          border: `1px solid ${lootBookOnly ? 'var(--color-accent-gold)' : 'var(--color-border)'}`,
+        }}
+      >
+        Book items {lootBookOnly ? 'ON' : 'OFF'}
+      </button>
+      {!compact && (
+        <p className="font-ui text-[10px] leading-snug" style={{ color: 'var(--color-text-secondary)' }}>
+          Off includes flavor scraps. On rolls only catalog items at this level.
+        </p>
+      )}
       {compact && (
         <p className="font-ui text-[8px] leading-tight" style={{ color: 'var(--color-text-secondary)' }}>
           Used on the next corpse or loot roll.

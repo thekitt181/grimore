@@ -37,6 +37,8 @@ export interface LootPlayerTakePayload {
   lootLevel?: number | null;
   lootMin?: number;
   lootMax?: number;
+  /** When true, rolls are book items only — no flavor scraps or coins. */
+  lootBookOnly?: boolean;
 }
 
 /** GM 3D wall extrude settings — players need these to see extruded walls. */

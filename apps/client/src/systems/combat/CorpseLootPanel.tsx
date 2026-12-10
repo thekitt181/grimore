@@ -82,6 +82,7 @@ export function CorpseLootPanel() {
   const lootLevel = useMapStore((s) => s.lootLevel);
   const lootMin = useMapStore((s) => s.lootMin);
   const lootMax = useMapStore((s) => s.lootMax);
+  const lootBookOnly = useMapStore((s) => s.lootBookOnly);
   const [current, setCurrent] = useState<HeldDrop[]>([]);
   const [picked, setPicked] = useState<Record<string, boolean>>({});
   const [kept, setKept] = useState<HeldDrop[]>([]);
@@ -143,6 +144,7 @@ export function CorpseLootPanel() {
         source,
         name: token!.name,
         ...(level != null ? { level } : {}),
+        ...(lootBookOnly ? { bookOnly: true } : {}),
       });
       const nextKept = [...kept, ...moving];
       const nextCurrent = next.drops.map((drop) => ({ key: nextKey(), drop }));

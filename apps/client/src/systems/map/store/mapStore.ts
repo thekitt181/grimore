@@ -144,6 +144,8 @@ interface SceneState extends ActiveGrid {
   lootLevel: number | null;
   lootMin: number;
   lootMax: number;
+  /** Book items only — skip flavor scraps and coins. */
+  lootBookOnly: boolean;
 
   // Drawing tool settings
   drawColor: string;
@@ -165,7 +167,7 @@ interface SceneState extends ActiveGrid {
   setGmMovePlayerTokens: (enabled: boolean) => void;
   setPlayersCanMoveTokens: (enabled: boolean) => void;
   setPlayersCanLoot: (enabled: boolean) => void;
-  setLootDefaults: (patch: { lootLevel?: number | null; lootMin?: number; lootMax?: number }) => void;
+  setLootDefaults: (patch: { lootLevel?: number | null; lootMin?: number; lootMax?: number; lootBookOnly?: boolean }) => void;
   setDrawColor: (color: string) => void;
   setDrawStroke: (stroke: number) => void;
   setTextFontSize: (size: number) => void;
@@ -274,6 +276,7 @@ export const useMapStore = create<SceneState>((set, get) => ({
   lootLevel: null,
   lootMin: 1,
   lootMax: 6,
+  lootBookOnly: false,
   drawColor:    '#c9a84c',
   drawStroke:   3,
   textFontSize: 18,
@@ -309,6 +312,7 @@ export const useMapStore = create<SceneState>((set, get) => ({
     lootLevel: patch.lootLevel !== undefined ? patch.lootLevel : s.lootLevel,
     lootMin: patch.lootMin !== undefined ? patch.lootMin : s.lootMin,
     lootMax: patch.lootMax !== undefined ? patch.lootMax : s.lootMax,
+    lootBookOnly: patch.lootBookOnly !== undefined ? patch.lootBookOnly : s.lootBookOnly,
   })),
   setDrawColor:   (drawColor) => set({ drawColor }),
   setDrawStroke:  (drawStroke) => set({ drawStroke }),
@@ -520,6 +524,7 @@ export const useMapStore = create<SceneState>((set, get) => ({
       lootLevel: null,
       lootMin: 1,
       lootMax: 6,
+      lootBookOnly: false,
     }),
 }));
 

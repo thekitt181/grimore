@@ -23,6 +23,7 @@ function currentLootPayload(sessionId: string): LootPlayerTakePayload {
     lootLevel: map.lootLevel,
     lootMin: map.lootMin,
     lootMax: map.lootMax,
+    lootBookOnly: map.lootBookOnly,
   };
 }
 
@@ -30,11 +31,12 @@ function applyLootPayload(payload: LootPlayerTakePayload): void {
   const lootMin = payload.lootMin != null ? clampLootCount(payload.lootMin) : undefined;
   const lootMax = payload.lootMax != null ? clampLootCount(payload.lootMax) : undefined;
   useMapStore.getState().setPlayersCanLoot(Boolean(payload.playersCanLoot));
-  if (lootMin != null || lootMax != null || payload.lootLevel !== undefined) {
+  if (lootMin != null || lootMax != null || payload.lootLevel !== undefined || payload.lootBookOnly !== undefined) {
     useMapStore.getState().setLootDefaults({
       ...(payload.lootLevel !== undefined ? { lootLevel: payload.lootLevel } : {}),
       ...(lootMin != null ? { lootMin } : {}),
       ...(lootMax != null ? { lootMax } : {}),
+      ...(payload.lootBookOnly !== undefined ? { lootBookOnly: Boolean(payload.lootBookOnly) } : {}),
     });
   }
 }
@@ -55,6 +57,7 @@ export function setLootDefaultsForSession(patch: {
   lootLevel?: number | null;
   lootMin?: number;
   lootMax?: number;
+  lootBookOnly?: boolean;
 }): void {
   const s = useMapStore.getState();
   const nextMin = patch.lootMin != null ? clampLootCount(patch.lootMin) : s.lootMin;
@@ -63,6 +66,7 @@ export function setLootDefaultsForSession(patch: {
     ...(patch.lootLevel !== undefined ? { lootLevel: patch.lootLevel } : {}),
     lootMin: Math.min(nextMin, nextMax),
     lootMax: Math.max(nextMin, nextMax),
+    ...(patch.lootBookOnly !== undefined ? { lootBookOnly: patch.lootBookOnly } : {}),
   });
   if (useSessionStore.getState().myRole === 'GM') emitLootPolicy();
 }

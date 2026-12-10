@@ -203,6 +203,7 @@ type SessionLootPolicy = {
   lootLevel: number | null;
   lootMin: number;
   lootMax: number;
+  lootBookOnly: boolean;
 };
 const sessionLootPolicy = new Map<string, SessionLootPolicy>();
 const DEFAULT_LOOT_POLICY: SessionLootPolicy = {
@@ -210,6 +211,7 @@ const DEFAULT_LOOT_POLICY: SessionLootPolicy = {
   lootLevel: null,
   lootMin: 1,
   lootMax: 6,
+  lootBookOnly: false,
 };
 
 function clampLootInt(value: number, fallback: number, min: number, max: number): number {
@@ -230,6 +232,7 @@ function mergeLootPolicy(payload: LootPlayerTakePayload, prev?: SessionLootPolic
     lootLevel,
     lootMin: Math.min(lootMin, lootMax),
     lootMax: Math.max(lootMin, lootMax),
+    lootBookOnly: payload.lootBookOnly !== undefined ? Boolean(payload.lootBookOnly) : base.lootBookOnly,
   };
 }
 /** Per-session 3D wall extrude settings (so players see the same walls as the GM). */
